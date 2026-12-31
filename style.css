@@ -35,6 +35,7 @@ body::after {
   transition: opacity .47s ease-in-out;
 }
 body.night::after { opacity: 1; transition-duration: .16s; }
+body.night::before { visibility: hidden; transition: visibility 0s .2s; }
 .symbols { position: absolute; }
 main {
   min-height: 100vh;
@@ -57,7 +58,7 @@ section {
 /* Портрет на вході вже з'являється під час розгортання запрошення. */
 section:where(:not(#guard)) { animation: arrive .44s cubic-bezier(.2,.7,.21,1) backwards; }
 section.departing { opacity: 0; }
-#party { animation-duration: .6s; }
+#party { animation: none; }
 #letter { animation-duration: .64s; }
 @keyframes arrive {
   from { opacity: 0; transform: translate3d(0,12px,0) scale(.987); }
@@ -425,7 +426,7 @@ button.cta:active, .secondary:enabled:active, #open:active .cta { transform: sca
   top: 5%;
   background: #fff;
   clip-path: polygon(50% 0,56% 43%,100% 50%,56% 57%,50% 100%,44% 57%,0 50%,44% 43%);
-  animation: flash 2.5s infinite both;
+  animation: flash 2.5s 2 both;
 }
 .glint:nth-of-type(2) { left: 2%; top: 17%; animation-delay: .9s; }
 .glint:nth-of-type(3) { left: 20%; top: 20%; animation-delay: 1.7s; }
@@ -433,21 +434,8 @@ button.cta:active, .secondary:enabled:active, #open:active .cta { transform: sca
   0%,40%,100% { opacity: 0; transform: scale(.1); }
   18% { opacity: 1; transform: scale(1.18) rotate(24deg); }
 }
-#confetti { z-index: 9; }
-#confetti:not(.gold) { -webkit-mask-image: linear-gradient(black 45%, transparent 78%); mask-image: linear-gradient(black 45%, transparent 78%); }
-#confetti i {
-  position: absolute;
-  top: -20px;
-  width: 7px;
-  height: 13px;
-  animation: fall linear both;
-}
-#confetti i:nth-child(3n) { height: 7px; border-radius: 50%; }
-@keyframes fall {
-  from { transform: translate(0,0) rotate(0); }
-  80% { opacity: .94; }
-  to { transform: translate(var(--drift),110vh) rotate(550deg) rotateX(900deg); opacity: 0; }
-}
+#confetti { z-index: 9; contain: strict; }
+#confetti canvas { position: absolute; top: 0; left: 0; width: 100%; will-change: transform, opacity; }
 
 /* Полароїди */
 #album { gap: 13px; }
@@ -599,7 +587,6 @@ article button { font-size: 17px; }
   outline: none;
 }
 .ps { font-size: 15px; font-style: italic; color: #784345; margin-top: 26px; }
-#again { display: flex; margin: 28px auto 6px; }
 @media (max-width: 870px), (orientation: portrait) {
   body::before { background-image: url("./assets/paper-phone.webp"); }
   body::after { background-size: auto 100%; }

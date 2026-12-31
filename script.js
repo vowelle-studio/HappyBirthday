@@ -41,7 +41,6 @@ const copy = {
   love: 'Ми тебе дуже любимо. І той серйозний хлопець із великими вухами теж. Хоча він тобі це й сам щодня показує.',
   sign: 'Міцно обіймаємо!\nВікуша та Ілюша ♥',
   ps: 'P.S. Якщо що, мені за цей сайт досі винні два смаколики. Р.',
-  again: 'Відкрити ще раз',
   alt: {
     envelope: 'Ронік визирає з-за рожевого конверта з бордовою стрічкою й сургучевою лапкою',
     guard: 'Серйозний Ронік у смокінгу й метелику біля оксамитових штор',
@@ -118,7 +117,7 @@ function show(name) {
 }
 
 // Зміна висоти документа і повернення нагору відбуваються між кадрами.
-async function changeScene(name, beforeShow) {
+async function changeScene(name) {
   const old = byId(scene);
   await Promise.all([...byId(name).querySelectorAll('img')].map(ready));
   if (scene === 'party') document.body.classList.remove('night');
@@ -127,7 +126,6 @@ async function changeScene(name, beforeShow) {
     {opacity: 1, transform: 'none'},
     {opacity: 0, transform: 'translateY(-9px) scale(.987)'}
   ], 245, 'cubic-bezier(.42,0,.8,.55)');
-  beforeShow?.();
   show(name);
   old.classList.remove('departing');
 }
@@ -277,28 +275,98 @@ byId('nose').addEventListener('click', () => {
   secretTimer = setTimeout(hideSecret, 2000);
 });
 
-function confetti(gold = false) {
-  if (reduced.matches) return;
-  const colors = gold ? ['#ffda83', '#af7119', '#edb84a'] : ['#ffe499', '#f5a4ac', '#d69738', '#ffefda'];
-  const layer = byId('confetti');
-  layer.classList.toggle('gold', gold);
-  layer.replaceChildren();
-  for (let i = 0; i < 64; i++) {
-    const piece = document.createElement('i');
-    piece.style.left = Math.random() * 100 + '%';
-    piece.style.background = colors[i % colors.length];
-    piece.style.setProperty('--drift', (Math.random() - .5) * 200 + 'px');
-    piece.style.animationDuration = 1.25 + Math.random() * 1.15 + 's';
-    piece.style.animationDelay = Math.random() * .42 + 's';
-    piece.onanimationend = () => piece.remove();
-    layer.append(piece);
+// Частинки малюємо один раз на невеликих прозорих смугах.
+// Далі браузер змінює тільки положення і прозорість готових шарів.
+const confettiLayer = byId('confetti');
+let falling = [];
+let gentle = false;
+
+// Оцінюємо темп уже запущеної анімації без додаткової затримки.
+function checkMotion() {
+  if (reduced.matches || document.hidden) return;
+  let last = performance.now(), count = 0, slow = 0;
+  function sample(now) {
+    if (document.hidden || reduced.matches) return;
+    if (now - last > 48) slow++;
+    last = now;
+    if (slow >= 2) gentle = true;
+    else if (++count < 7) requestAnimationFrame(sample);
+    else gentle = false;
   }
+  requestAnimationFrame(sample);
 }
+
+function stopConfetti() {
+  for (const animation of falling) animation.cancel();
+  falling = [];
+  confettiLayer.replaceChildren();
+  confettiLayer.hidden = true;
+}
+
+function confetti(gold = false) {
+  stopConfetti();
+  if (reduced.matches || document.hidden) return;
+  const w = innerWidth, h = innerHeight;
+  const bandHeight = Math.min(216, Math.round(h * .25));
+  const scale = Math.min(devicePixelRatio, 1.5, 1400 / w);
+  const count = Math.min(11, Math.max(6, Math.round(w / 60)));
+  const palette = gold ? ['#f9cd66', '#be8527', '#e7ad43'] : ['#ffe499', '#f5a4ac', '#d69738', '#ffefda'];
+  const batch = falling;
+  const bands = gentle ? 3 : 5;
+  for (let i = 0; i < bands; i++) {
+    const strip = document.createElement('canvas');
+    strip.width = Math.round(w * scale);
+    strip.height = Math.round(bandHeight * scale);
+    strip.style.height = bandHeight + 'px';
+    const ctx = strip.getContext('2d');
+    if (!ctx) continue;
+    for (let j = 0; j < count; j++) {
+      const x = (j + .15 + Math.random() * .7) * w / count;
+      const y = 10 + Math.random() * (bandHeight - 20);
+      const half = 2 + Math.random() * 1.6;
+      const edge = half * (.65 + Math.random() * 1.2);
+      ctx.setTransform(scale, 0, 0, scale, x * scale, y * scale);
+      ctx.rotate(Math.random() * Math.PI);
+      ctx.fillStyle = palette[(j + i) % palette.length];
+      ctx.fillRect(-half, -edge, 2 * half, 2 * edge);
+      ctx.fillStyle = 'rgba(255,255,235,.32)';
+      ctx.fillRect(-half, -edge, half * .6, 2 * edge);
+    }
+    confettiLayer.append(strip);
+    const side = i % 2 ? -1 : 1;
+    const drift = side * (gentle ? 5 : 12 + Math.random() * 20);
+    const start = gentle ? (i * .23 - .03) * h : -bandHeight - 32;
+    const distance = gentle ? Math.min(64, h * .08) : (gold ? .98 : .8) * h - start;
+    const tilt = gentle ? 1 : Math.min(5, 3200 / w);
+    const frames = [0, .24, .53, .78, 1].map((t, k) => {
+      const x = drift * Math.sin(t * 5 + i);
+      const y = start + distance * t;
+      const angle = side * tilt * Math.sin(t * 7 + i);
+      return {
+        offset: t, opacity: [0, 1, .97, .63, 0][k],
+        transform: 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + angle + 'deg)'
+      };
+    });
+    batch.push(strip.animate(frames, {
+      duration: gentle ? 1450 : 1850 + Math.random() * 490, delay: i * 115, fill: 'both'
+    }));
+  }
+  confettiLayer.hidden = false;
+  Promise.all(batch.map(a => a.finished.catch(() => {}))).then(() => {
+    if (batch === falling) stopConfetti();
+  });
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopConfetti();
+});
+reduced.addEventListener('change', stopConfetti);
 
 action('yes', async () => {
   hideSecret();
   const curtains = byId('curtains');
   curtains.hidden = false;
+  checkMotion();
   if (!reduced.matches) await Promise.all([
     ...curtains.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})),
     ready(document.querySelector('[data-photo="dj"]'))
@@ -327,7 +395,7 @@ function setPhoto(index) {
 }
 
 action('gift', () => {
-  byId('confetti').replaceChildren();
+  stopConfetti();
   setPhoto(0);
   return changeScene('album');
 });
@@ -480,6 +548,7 @@ for (const button of [byId('back'), byId('next')]) {
 
 async function blow() {
   byId('cake').classList.add('out');
+  checkMotion();
   await wait(1050);
   byId('wish').classList.add('dissolve');
   confetti(true);
@@ -515,18 +584,3 @@ action('reveal', async () => {
   motion(more, [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], 560, ease, 135);
   await unfold;
 });
-
-action('again', () => changeScene('welcome', () => {
-  hideSecret();
-  byId('guard').classList.remove('closer');
-  byId('question').textContent = copy.question;
-  byId('yes').textContent = copy.yes;
-  byId('no').hidden = false;
-  byId('cake').classList.remove('out');
-  byId('wish').classList.remove('dissolve');
-  byId('reveal').setAttribute('aria-expanded', 'false');
-  byId('reveal').hidden = false;
-  byId('more').hidden = true;
-  byId('confetti').replaceChildren();
-  setPhoto(0);
-}));
