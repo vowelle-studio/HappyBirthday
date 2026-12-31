@@ -1,446 +1,121 @@
 <!doctype html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birthday Greeting</title>
-  <style>
-    :root {
-      --bg1: #e2e8f0;
-      --bg2: #f3f4f6;
-      --bg3: #c7d2fe;
-      --text-main: #374151;
-      --card-bg: rgba(255, 255, 255, 0.72);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      overflow-x: hidden;
-      max-width: 100%;
-      overscroll-behavior-x: none;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
-      color: var(--text-main);
-    }
-
-    body {
-      overflow-x: hidden;
-      max-width: 100%;
-      overscroll-behavior-x: none;
-      touch-action: pan-y;
-      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
-    }
-
-    .page {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      min-height: 100svh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      overflow-x: hidden;
-    }
-
-    .intro {
-      text-align: center;
-      animation: fadeInScale 500ms ease-out both;
-    }
-
-    .intro-gift {
-      font-size: 4rem;
-      margin-bottom: 1.5rem;
-      display: inline-block;
-      animation: wobble 2.5s infinite ease-in-out;
-    }
-
-    .intro-title {
-      font-size: 1.5rem;
-      margin: 0 0 1rem;
-    }
-
-    .open-btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 0.8rem 2rem;
-      background: linear-gradient(90deg, #f472b6, #fb7185);
-      color: #fff;
-      font-size: 1rem;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.35);
-      transition: transform 180ms ease;
-    }
-
-    .open-btn:hover {
-      transform: scale(1.05);
-    }
-
-    .celebration {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      min-height: 100svh;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 3.5rem 1rem 2rem;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior-x: none;
-      touch-action: pan-y;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .celebration.show {
-      display: flex;
-    }
-
-    .celebration > div {
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .party-emoji {
-      position: fixed;
-      top: 2.5rem;
-      left: 2.5rem;
-      font-size: 3rem;
-      animation: partyFloat 3s infinite ease-in-out;
-      user-select: none;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .bouquet {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      font-size: 5rem;
-      user-select: none;
-      animation: bouquetPop 1.2s ease both;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .bouquet > span {
-      display: inline-block;
-      animation: bouquetBob 2s infinite ease-in-out;
-    }
-
-    .big-gift {
-      font-size: 4rem;
-      margin-bottom: 1rem;
-      animation: giftPop 700ms cubic-bezier(0.2, 1, 0.3, 1) both;
-    }
-
-    .letter {
-      max-width: min(820px, 100%);
-      width: 100%;
-      padding: 1.5rem;
-      border-radius: 1rem;
-      background: var(--card-bg);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-      animation: fadeInUp 700ms 350ms ease both;
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
-
-    .photo-wrap {
-      position: relative;
-      width: min(100%, 320px);
-      margin: 1rem auto 0;
-      border-radius: 1rem;
-      overflow: hidden;
-      box-shadow: 0 12px 34px rgba(31, 41, 55, 0.2);
-      animation: photoFloat 4s ease-in-out infinite;
-    }
-
-    .photo-wrap::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
-      transform: translateX(-120%);
-      animation: shine 3.5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .photo {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: auto;
-      object-fit: cover;
-      transform: scale(1.01);
-    }
-
-    .letter h1 {
-      margin-top: 0;
-      margin-bottom: 1rem;
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
-      color: #1f2937;
-    }
-
-    .letter p {
-      margin: 0 0 1rem;
-      line-height: 1.7;
-      font-size: 1.075rem;
-      color: #374151;
-    }
-
-    .letter .sign {
-      margin-top: 1rem;
-      margin-bottom: 0;
-      color: #6b7280;
-      font-size: 0.98rem;
-    }
-
-    .confetti {
-      position: absolute;
-      width: 8px;
-      height: 12px;
-      border-radius: 2px;
-      top: -20px;
-      pointer-events: none;
-      will-change: transform;
-      animation-name: fall;
-      animation-timing-function: ease-out;
-      animation-fill-mode: both;
-    }
-
-    @keyframes fadeInScale {
-      from {
-        opacity: 0;
-        transform: scale(0.9);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes wobble {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-3deg); }
-      50% { transform: rotate(3deg); }
-      75% { transform: rotate(-3deg); }
-    }
-
-    @keyframes partyFloat {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      33% { transform: translateY(-10px) rotate(10deg); }
-      66% { transform: translateY(0) rotate(-10deg); }
-    }
-
-    @keyframes bouquetPop {
-      from {
-        transform: translate(150px, 150px);
-        opacity: 0;
-      }
-      to {
-        transform: translate(0, 0);
-        opacity: 1;
-      }
-    }
-
-    @keyframes bouquetBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-
-    @keyframes giftPop {
-      from { transform: scale(0); }
-      to { transform: scale(1); }
-    }
-
-    @keyframes fall {
-      to {
-        transform: translate(var(--drift), var(--fall-distance, 160svh)) rotate(var(--spin));
-      }
-    }
-
-    @keyframes photoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    @keyframes shine {
-      0%, 18% { transform: translateX(-120%); }
-      42%, 100% { transform: translateX(120%); }
-    }
-
-    @media (max-width: 768px) {
-      .intro {
-        padding: 0 0.75rem;
-      }
-      .intro-gift {
-        font-size: 3.2rem;
-      }
-      .intro-title {
-        font-size: 1.2rem;
-      }
-      .open-btn {
-        width: 100%;
-        max-width: 300px;
-      }
-      .celebration {
-        align-items: flex-start;
-        padding-top: 4rem;
-      }
-      .party-emoji {
-        font-size: 3rem;
-        left: 1rem;
-        top: 1rem;
-      }
-      .bouquet {
-        font-size: 4.2rem;
-        right: 0.5rem;
-        bottom: 0.5rem;
-      }
-      .letter {
-        padding: 1.1rem;
-        margin-bottom: 2rem;
-      }
-      .letter p {
-        font-size: 1rem;
-      }
-      .letter .sign {
-        font-size: 0.93rem;
-      }
-      .big-gift {
-        font-size: 3rem;
-      }
-      .photo-wrap {
-        width: min(100%, 250px);
-        margin-top: 0.85rem;
-        border-radius: 0.85rem;
-      }
-    }
-
-    @media (max-width: 430px) {
-      .party-emoji {
-        font-size: 2.6rem;
-      }
-      .bouquet {
-        font-size: 3.6rem;
-      }
-      .letter h1 {
-        font-size: 1.45rem;
-      }
-      .letter p {
-        line-height: 1.58;
-        font-size: 0.95rem;
-      }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF7EE">
+  <title>Ронік представляє «Приватна вечірка на одну маму»</title>
+  <link rel="preload" href="./assets/envelope.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./script.js"></script>
 </head>
 <body>
-  <main class="page">
-    <section class="intro" id="intro">
-      <div class="intro-gift">🎁</div>
-      <h1 class="intro-title">Невеликий знак уваги для тебе ✨</h1>
-      <button id="openBtn" class="open-btn">Відкрити ✨</button>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="paw" viewBox="0 0 64 60">
+      <ellipse cx="9" cy="25" rx="6.5" ry="9.7" transform="rotate(-24 9 25)"/>
+      <ellipse cx="23" cy="12" rx="7" ry="10.4" transform="rotate(-9 23 12)"/>
+      <ellipse cx="41" cy="12" rx="7" ry="10.4" transform="rotate(9 41 12)"/>
+      <ellipse cx="55" cy="25" rx="6.5" ry="9.7" transform="rotate(24 55 25)"/>
+      <path d="M32 26C24 26 22 33 16 39 7 49 13 60 24 56Q32 53 40 56C51 60 57 49 48 39 42 33 40 26 32 26Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M3 12h17m-7-7 7 7-7 7" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
+    </symbol>
+  </svg>
+  <main>
+    <section id="welcome" tabindex="-1" aria-labelledby="headline">
+      <p class="ornament date" data-text="date"></p>
+      <h1 id="headline" data-text="headline"></h1>
+      <button id="open" aria-labelledby="openLabel">
+        <span class="portrait">
+          <img src="./assets/envelope.webp" width="625" height="625" fetchpriority="high" data-alt="envelope" alt="">
+          <span class="invitation" data-text="invitation" aria-hidden="true"></span>
+          <img class="flap" src="./assets/envelope.webp" width="625" height="625" alt="">
+          <span class="seal"></span>
+        </span>
+        <span class="cta">
+          <svg class="mail" aria-hidden="true" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
+            <rect x="1.5" y="3" width="25" height="18" rx="3"/>
+            <path d="m2 5 10.4 8a2.65 2.65 0 0 0 3.2 0L26 5M2.5 20l8.3-8.2M25.5 20l-8.3-8.2"/>
+          </svg>
+          <span id="openLabel" data-text="open"></span>
+        </span>
+      </button>
+      <div class="ornament mark" aria-hidden="true"><svg><use href="#paw"/></svg></div>
     </section>
 
-    <section class="celebration" id="celebration">
-      <div class="party-emoji">🥳🎉</div>
-      <div class="bouquet"><span>💐</span></div>
-
-      <div>
-        <div class="big-gift">🎁</div>
-        <article class="letter">
-          <h1>Вітаємо тебе з Днем народження! 🎉</h1>
-          <p>
-            Нехай цей рік принесе тобі багато тепла, радості й приємних моментів, які хочеться згадувати з усмішкою.
-          </p>
-          <p>
-            Нехай все складалося легко, а робота приносить не лише результат, а й задоволення 💛
-          </p>
-          <p>
-            Бажаємо гармонії в душі, натхнення в кожному дні та сил для здійснення всього задуманого. Нехай у твоїй родині завжди панують тепло, підтримка, мир і злагода.
-          </p>
-          <p>
-            Окремо бажаємо безпеки та спокою для твого чоловіка — нехай усе з ним буде добре, а ти завжди відчувала впевненість і внутрішній спокій 🙏
-          </p>
-          <p>
-            Нехай поруч будуть щирі люди, а життя дарує багато світлих і добрих моментів ✨
-          </p>
-          <div class="photo-wrap">
-            <img class="photo" src="./img.jpg" alt="Святкове фото" loading="lazy" decoding="async" />
-          </div>
-          <p class="sign">З найкращими побажаннями!</p>
-        </article>
+    <section id="guard" hidden tabindex="-1" aria-labelledby="question">
+      <div class="portrait">
+        <img data-photo="guard" alt="">
+        <button id="nose" data-label="nose"></button>
+        <span id="remark" role="status"></span>
+      </div>
+      <div id="dialogue">
+        <p aria-hidden="true" data-text="question"></p>
+        <p id="question" aria-live="polite" data-text="question"></p>
+      </div>
+      <div class="actions">
+        <button class="cta" id="yes" data-text="yes"></button>
+        <button class="secondary" id="no" data-text="no"></button>
       </div>
     </section>
+
+    <section id="party" hidden tabindex="-1" aria-labelledby="birthday">
+      <h2 id="birthday" data-text="birthday"></h2>
+      <div class="portrait">
+        <img data-photo="dj" alt="">
+        <i class="glint"></i><i class="glint"></i><i class="glint"></i>
+      </div>
+      <p data-text="team"></p>
+      <button id="gift" class="cta" data-text="gift"></button>
+    </section>
+
+    <section id="album" hidden tabindex="-1" aria-labelledby="albumTitle">
+      <h2 id="albumTitle" data-text="album"></h2>
+      <div class="ornament" id="counter"></div>
+      <div id="stack" aria-live="polite" aria-atomic="true"></div>
+      <div class="actions">
+        <button class="secondary" id="back"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-text="back"></span></button>
+        <button class="cta" id="next"><span data-text="next"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+
+    <section id="wish" hidden tabindex="-1" aria-labelledby="wishTitle">
+      <h2 id="wishTitle" data-text="wish"></h2>
+      <button class="portrait" id="cake" aria-labelledby="blow">
+        <img data-photo="cake" alt="">
+        <span class="candle left"></span><span class="candle right"></span>
+        <svg class="smoke" viewBox="0 0 625 625" aria-hidden="true">
+          <path d="M293 341Q285 324 299 309T291 275Q261 255 287 224T268 168"/>
+          <path d="M332 341Q346 323 329 303T342 264Q367 242 344 214T369 163"/>
+        </svg>
+      </button>
+      <p data-text="wishLine"></p>
+      <button id="blow" class="cta" data-text="blow"></button>
+    </section>
+
+    <section id="letter" hidden tabindex="-1" aria-labelledby="from">
+      <article>
+        <p data-text="ronik"></p>
+        <p data-text="ronikEnd"></p>
+        <p class="signature" id="from" data-text="from"></p>
+        <svg class="print" aria-hidden="true"><use href="#paw"/></svg>
+        <button id="reveal" class="cta" aria-controls="more" aria-expanded="false" data-text="reveal"></button>
+        <div id="more" hidden>
+          <div>
+            <h2 id="hello" tabindex="-1" data-text="hello"></h2>
+            <p data-text="first"></p>
+            <p data-text="second"></p>
+            <p class="signature" data-text="sign"></p>
+            <p class="ps" data-text="ps"></p>
+            <button class="secondary" id="again" data-text="again"></button>
+          </div>
+        </div>
+      </article>
+    </section>
   </main>
-
-  <script>
-    const intro = document.getElementById("intro");
-    const celebration = document.getElementById("celebration");
-    const openBtn = document.getElementById("openBtn");
-    const colors = ["#ff006e", "#ffbe0b", "#3a86ff", "#8338ec", "#06d6a0"];
-
-    function getFallDistance() {
-      const contentHeight = Math.max(
-        celebration.scrollHeight,
-        document.documentElement.scrollHeight,
-        window.innerHeight
-      );
-      return `${contentHeight + 320}px`;
-    }
-
-    function createConfettiPiece() {
-      const el = document.createElement("div");
-      el.className = "confetti";
-      const x = Math.random() * 100;
-      const delay = Math.random() * 2;
-      const duration = 3 + Math.random() * 2;
-      const rotate = Math.random() * 360;
-      const drift = Math.random() * 80 - 40;
-
-      el.style.left = `${x}%`;
-      el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      el.style.animationDelay = `${delay}s`;
-      el.style.animationDuration = `${duration}s`;
-      el.style.transform = `translateY(-50px) rotate(${rotate}deg)`;
-      el.style.setProperty("--drift", `${drift}px`);
-      el.style.setProperty("--spin", `${rotate + 360}deg`);
-      el.style.setProperty("--fall-distance", getFallDistance());
-      return el;
-    }
-
-    openBtn.addEventListener("click", () => {
-      intro.style.display = "none";
-      celebration.classList.add("show");
-
-      for (let i = 0; i < 120; i++) {
-        celebration.appendChild(createConfettiPiece());
-      }
-    });
-  </script>
+  <div id="paperVeil" hidden aria-hidden="true"></div>
+  <div id="curtains" hidden aria-hidden="true"><i></i><i></i></div>
+  <div id="confetti" aria-hidden="true"></div>
 </body>
 </html>

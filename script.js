@@ -1,0 +1,435 @@
+'use strict';
+
+// Тут можна змінити всі репліки, підписи та описи фото.
+const copy = {
+  date: '01.01.2027 • Особиста доставка',
+  headline: 'Мам, тобі лист!',
+  open: 'Відкрити конверт',
+  invitation: 'Запрошення для мами • 1 гостя',
+  question: 'Добрий вечір. Сьогодні в нас закрита вечірка. У списку лише одна гостя — найкрасивіша жінка у світі. Це ви?',
+  yes: 'Це я 💅',
+  no: 'Ви помилились',
+  reply: 'Мам, ну не починай. Я тебе по кроках ще в під’їзді впізнаю',
+  admit: 'Добре, це я 😂',
+  nose: 'Торкнутися носика Роніка',
+  secret: 'Мам, я на роботі!',
+  birthday: 'З 29-річчям, мам!',
+  team: 'За пультом діджей Ронік. За сайтом — Ілюша. Вікуша сказала, що я геній, і дала мені смаколик. Так у нас і зібралася команда',
+  gift: 'А де мій подарунок?',
+  album: 'Я приміряв твої бажання',
+  photos: [
+    ['spa', 'Бажаю тобі частіше лежати отак і нічого не робити. Я спробував. Огірки потім можна з’їсти'],
+    ['money', 'Щоб на питання “Може, це задорого?” ти завжди відповідала “Загорніть обидва”. Особливо в зоомагазині'],
+    ['travel', 'Щоб ти частіше прокидалась із видом на море. Валізу я вже зайняв, тож доведеться взяти мене з собою'],
+    ['flowers', 'Щоб квіти тобі дарували й у звичайний вівторок. Просто тому, що хтось ішов повз, побачив їх і подумав про тебе']
+  ],
+  back: 'Назад',
+  next: 'Далі',
+  last: 'А тепер загадай своє ♡',
+  wish: 'У тебе сьогодні два бажання',
+  wishLine: 'Одне ти могла загадати під бій годинника. А друге — зараз. Я відвернуся. Ну… майже',
+  blow: 'Задути свічки',
+  ronik: 'Мам, знаєш, що я загадую щодня, коли чую ключ у дверях? Щоб це була ти.',
+  ronikEnd: 'І майже завжди збувається.',
+  from: 'Твій Ронік 🐾',
+  reveal: 'Тут ще дещо від Вікуші та Ілюші',
+  hello: 'Кошка, з днем народження!',
+  first: 'У перший день року всі зазвичай бажають одне одному щастя на наступні 365 днів. А ми хочемо, щоб уже сьогодні ти відчула, скільки людей тебе люблять. І один дуже серйозний хлопець із великими вухами.',
+  second: 'Нехай у твої 29 буде багато спонтанних “а давай?”, зустрічей, після яких болять щоки від сміху, і тихих вечорів, коли думаєш, як же тобі добре.',
+  sign: 'Міцно обіймаємо, Вікуша та Ілюша ♥',
+  ps: 'P.S. За роботу над сайтом мені досі винні два смаколики. Р.',
+  again: 'Відкрити ще раз',
+  alt: {
+    envelope: 'Ронік визирає з-за рожевого конверта з бордовою стрічкою й сургучевою лапкою',
+    guard: 'Серйозний Ронік у смокінгу й метелику біля оксамитових штор',
+    dj: 'Усміхнений Ронік у золотих навушниках за діджейським пультом під диско-кулею',
+    spa: 'Ронік у м’якому халаті з кружальцями огірка на очах',
+    money: 'Ронік у темних окулярах серед пачок грошей і монет',
+    travel: 'Ронік із хустинкою на шиї сидить на рожевій валізі перед літаком',
+    flowers: 'Ронік виглядає з-за великого букета рожевих півоній',
+    cake: 'Ронік у святковому ковпачку за тортом з вишеньками та двома свічками'
+  }
+};
+
+const byId = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const wait = ms => new Promise(resolve => setTimeout(resolve, reduced.matches ? 0 : ms));
+const asset = name => './assets/' + name + '.webp';
+let scene = 'welcome';
+let busy = false;
+let photo = 0;
+let secretTimer;
+
+document.querySelectorAll('[data-text]').forEach(node => node.textContent = copy[node.dataset.text]);
+byId('nose').setAttribute('aria-label', copy.nose);
+document.querySelector('[data-alt]').alt = copy.alt.envelope;
+
+function setImage(img, name) {
+  img.alt = copy.alt[name];
+  img.width = img.height = 625;
+  img.decoding = 'async';
+  img.fetchPriority = 'low';
+  img.src = asset(name);
+}
+document.querySelectorAll('[data-photo]').forEach(img => setImage(img, img.dataset.photo));
+const prints = copy.photos.map(([name, caption]) => {
+  const card = document.createElement('figure');
+  const image = new Image();
+  setImage(image, name);
+  const text = document.createElement('figcaption');
+  text.textContent = caption;
+  card.append(image, text);
+  return card;
+});
+document.fonts.load('32px Signature').catch(() => {});
+const backdrops = ['silk', 'velvet'].map(name => {
+  const img = new Image();
+  img.fetchPriority = 'low';
+  img.src = asset(name);
+  return img;
+});
+
+// Чекаємо завершення реальної анімації, навіть якщо телефон пропускає кадр.
+const ease = 'cubic-bezier(.22,.72,.22,1)';
+async function motion(node, frames, duration, easing = ease, delay = 0) {
+  if (reduced.matches) return;
+  const animation = node.animate(frames, {duration, easing, delay, fill: 'both'});
+  try { await animation.finished; }
+  catch { /* Перерваний ефект не повинен блокувати листівку. */ }
+  finally { animation.cancel(); }
+}
+
+function show(name) {
+  byId(scene).hidden = true;
+  scene = name;
+  document.body.classList.toggle('night', name === 'party');
+  document.querySelector('meta[name="theme-color"]').content = name === 'party' ? '#370006' : '#fff7ee';
+  const section = byId(name);
+  section.hidden = false;
+  if (window.scrollY) window.scrollTo(0, 0);
+  section.focus({preventScroll: true});
+}
+
+// Зміна висоти документа і повернення нагору відбуваються між кадрами.
+async function changeScene(name, beforeShow) {
+  const old = byId(scene);
+  if (scene === 'party') document.body.classList.remove('night');
+  await motion(old, [
+    {opacity: 1, transform: 'none'},
+    {opacity: 0, transform: 'translateY(-9px) scale(.987)'}
+  ], 245, 'cubic-bezier(.42,0,.8,.55)');
+  beforeShow?.();
+  show(name);
+}
+
+// Поки триває перехід, повторний дотик або натискання клавіші нічого не запускає.
+function action(id, handler) {
+  byId(id).addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try { await handler(); }
+    finally { busy = false; }
+  });
+}
+
+action('open', async () => {
+  const veil = byId('paperVeil');
+  const note = document.querySelector('.invitation');
+  const box = note.getBoundingClientRect();
+  // Розгортаємо чистий аркуш з місця, де зупинилось запрошення.
+  const from = 'translate(' + box.left + 'px,' + (box.top - box.height * .97)
+    + 'px) scale(' + (box.width / innerWidth) + ',' + (box.height / innerHeight) + ')';
+  byId('open').classList.add('opening');
+  veil.hidden = false;
+  await motion(veil, [
+    {transform: from, opacity: 0},
+    {transform: from, opacity: 0, offset: .63, easing: 'ease-in-out'},
+    {transform: from, opacity: 1, offset: .71, easing: 'cubic-bezier(.38,0,.28,1)'},
+    {transform: 'none', opacity: 1}
+  ], 900, 'linear');
+  show('guard');
+  await motion(veil, [{opacity: 1}, {opacity: 0}], 250);
+  veil.hidden = true;
+});
+
+action('no', async () => {
+  const guard = byId('guard');
+  const controls = guard.querySelector('.actions');
+  guard.classList.add('closer');
+  const fade = [{opacity: 1}, {opacity: 0}];
+  await Promise.all([byId('question'), controls].map(el => motion(el, fade, 190, 'ease-in', 160)));
+  byId('question').textContent = copy.reply;
+  byId('no').hidden = true;
+  byId('yes').textContent = copy.admit;
+  byId('yes').focus({preventScroll: true});
+  for (const el of [byId('question'), controls]) {
+    motion(el, [{opacity: 0, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}], 310);
+  }
+});
+
+function hideSecret() {
+  clearTimeout(secretTimer);
+  byId('remark').textContent = '';
+  byId('nose').replaceChildren();
+}
+byId('nose').addEventListener('click', () => {
+  hideSecret();
+  byId('remark').textContent = copy.secret;
+  for (let i = -1; i <= 1; i++) {
+    const heart = document.createElement('i');
+    heart.setAttribute('aria-hidden', 'true');
+    heart.textContent = '♥';
+    heart.style.setProperty('--offset', i * 49 + 'px');
+    byId('nose').append(heart);
+  }
+  secretTimer = setTimeout(hideSecret, 2000);
+});
+
+function confetti(gold = false) {
+  if (reduced.matches) return;
+  const colors = gold ? ['#ffda83', '#af7119', '#edb84a'] : ['#ffe499', '#f5a4ac', '#d69738', '#ffefda'];
+  const layer = byId('confetti');
+  layer.classList.toggle('gold', gold);
+  layer.replaceChildren();
+  for (let i = 0; i < 64; i++) {
+    const piece = document.createElement('i');
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--drift', (Math.random() - .5) * 200 + 'px');
+    piece.style.animationDuration = 1.25 + Math.random() * 1.15 + 's';
+    piece.style.animationDelay = Math.random() * .42 + 's';
+    piece.onanimationend = () => piece.remove();
+    layer.append(piece);
+  }
+}
+
+action('yes', async () => {
+  hideSecret();
+  const curtains = byId('curtains');
+  curtains.hidden = false;
+  if (!reduced.matches) await Promise.all(curtains.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  show('party');
+  curtains.classList.add('parted');
+  confetti();
+  if (!reduced.matches) await Promise.all(curtains.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  curtains.hidden = true;
+  curtains.classList.remove('parted');
+});
+
+function setPhoto(index) {
+  const last = index === prints.length - 1;
+  const next = byId('next');
+  const label = last ? copy.last : copy.next;
+  if (next.firstElementChild.textContent !== label && scene === 'album') {
+    motion(next.firstElementChild, [{opacity: 0}, {opacity: 1}], 240);
+  }
+  next.firstElementChild.textContent = label;
+  byId('album').classList.toggle('last', last);
+  byId('back').disabled = index === 0;
+  byId('counter').textContent = (index + 1) + ' / ' + prints.length;
+  prints.forEach((card, i) => card.setAttribute('aria-hidden', String(index !== i)));
+  photo = index;
+}
+
+action('gift', () => {
+  byId('confetti').replaceChildren();
+  setPhoto(0);
+  return changeScene('album');
+});
+
+const stack = byId('stack');
+stack.append(...prints);
+let drag = null;
+let lastSwipe = -Infinity;
+const rest = 'translate3d(0,0,0) rotate(-.85deg)';
+const under = 'translateY(4px) scale(.972) rotate(1.1deg)';
+
+function clearDrag() {
+  for (const card of prints) {
+    card.className = '';
+    card.style.removeProperty('transform');
+  }
+}
+
+async function turn(direction) {
+  if (drag) return;
+  const target = photo + direction;
+  if (!prints[target]) return;
+  const old = prints[photo];
+  const incoming = prints[target];
+  const duration = old.style.transform ? 265 : 335;
+  const from = old.style.transform || rest;
+  const below = incoming.style.transform || under;
+  old.className = 'leaving';
+  incoming.className = '';
+  setPhoto(target);
+  const side = -direction;
+  const to = 'translate3d(' + side * 118 + '%, -6%, 0) rotate(' + side * 13 + 'deg)';
+  try {
+    await Promise.all([
+      motion(old, [{transform: from, opacity: 1}, {transform: to, opacity: 0}], duration, 'cubic-bezier(.32,.02,.42,1)'),
+      motion(incoming, [{transform: below}, {transform: rest}], duration),
+      motion(byId('counter'), [{opacity: .45}, {opacity: 1}], 230)
+    ]);
+  } finally { clearDrag(); }
+  if (target === 0 && document.activeElement === document.body) byId('next').focus({preventScroll:true});
+}
+
+byId('back').addEventListener('click', () => flip(-1));
+byId('next').addEventListener('click', async () => {
+  if (photo !== prints.length - 1) return flip(1);
+  if (busy || drag) return;
+  busy = true;
+  try { await changeScene('wish'); }
+  finally { busy = false; }
+});
+
+// Повільний пристрій може ще домальовувати попередній кадр.
+// Запам’ятовуємо лише останній напрямок, без черги переходів між сценами.
+let turning = false;
+let pendingDirection = 0;
+async function flip(direction) {
+  if (scene !== 'album' || drag || !prints[photo + direction]) return;
+  if (turning) {
+    pendingDirection = direction;
+    return;
+  }
+  if (busy) return;
+  busy = turning = true;
+  try {
+    do {
+      pendingDirection = 0;
+      await turn(direction);
+      direction = pendingDirection;
+    } while (direction);
+  } finally { busy = turning = false; }
+}
+document.addEventListener('keydown', event => {
+  if (scene !== 'album' || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    event.preventDefault();
+    if (!event.repeat) flip(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
+
+// Горизонтальний жест тягне верхню картку. Вертикальний залишається браузеру.
+stack.addEventListener('pointerdown', event => {
+  if (busy || drag || !event.isPrimary || event.button !== 0) return;
+  drag = {id: event.pointerId, x: event.clientX, y: event.clientY, width: stack.clientWidth};
+  stack.setPointerCapture(event.pointerId);
+});
+stack.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId || reduced.matches) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (!drag.active && Math.abs(dx) < Math.max(6, Math.abs(dy) * 1.2)) return;
+  drag.active = true;
+  const neighbor = prints[photo - Math.sign(dx)];
+  if (drag.neighbor !== neighbor) {
+    clearDrag();
+    drag.neighbor = neighbor;
+  }
+  const card = prints[photo];
+  card.className = 'dragging';
+  const ratio = Math.min(1, Math.abs(dx) / drag.width);
+  const x = neighbor ? dx * .92 : 23 * Math.tanh(dx / 85);
+  card.style.transform = 'translate3d(' + x + 'px,' + (-ratio * 11) + 'px,0) rotate('
+    + (-.85 + 9 * x / drag.width) + 'deg)';
+  if (neighbor) {
+    neighbor.className = 'under';
+    const t = 1 - ratio;
+    neighbor.style.transform = 'translateY(' + (4*t) + 'px) scale(' + (1-.028*t) + ') rotate(' + (1.95*t-.85) + 'deg)';
+  }
+});
+
+async function release(event) {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  const direction = dx < 0 ? 1 : -1;
+  const moved = drag.active;
+  drag = null;
+  if (event.type === 'pointerup' && prints[photo+direction] && Math.abs(dx) > Math.max(36, Math.abs(dy)*1.25)) {
+    lastSwipe = performance.now();
+    return flip(direction);
+  }
+  if (!moved) return;
+  busy = true;
+  const card = prints[photo];
+  try { await motion(card, [{transform:card.style.transform}, {transform:rest}], 265); }
+  finally { clearDrag(); busy = false; }
+}
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stack.addEventListener(name, release);
+
+// Після швидкого свайпу мобільний браузер іноді пропускає наступний click.
+// Обробляємо лише короткий нерухомий дотик і не дублюємо системний клік.
+for (const button of [byId('back'), byId('next')]) {
+  let touch;
+  button.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 && performance.now() - lastSwipe < 850
+      ? event.touches[0] : null;
+  }, {passive: true});
+  button.addEventListener('touchend', event => {
+    const end = event.changedTouches[0];
+    if (!touch || !event.cancelable || touch.identifier !== end.identifier) return;
+    if (Math.hypot(end.clientX - touch.clientX, end.clientY - touch.clientY) < 10) {
+      event.preventDefault();
+      button.click();
+    }
+    touch = null;
+  }, {passive: false});
+}
+
+async function blow() {
+  byId('cake').classList.add('out');
+  await wait(1050);
+  byId('wish').classList.add('dissolve');
+  confetti(true);
+  await Promise.all(byId('wish').getAnimations().map(a => a.finished.catch(() => {})));
+  show('letter');
+}
+action('cake', blow);
+action('blow', blow);
+
+action('reveal', async () => {
+  const article = byId('letter').querySelector('article');
+  const button = byId('reveal');
+  const more = byId('more');
+  const hello = byId('hello');
+  await motion(button, [{opacity: 1}, {opacity: 0}], 150, 'ease-in');
+  const before = article.getBoundingClientRect();
+  button.setAttribute('aria-expanded', 'true');
+  button.hidden = true;
+  more.hidden = false;
+  const after = article.getBoundingClientRect();
+  const extra = Math.max(0, after.height - before.height);
+  hello.focus({preventScroll: true});
+  // Встановлюємо кінцеву позицію й компенсуємо прокручування до першого
+  // кадру. Весь рух має одну криву, без другого прискорення від браузера.
+  const target = hello.getBoundingClientRect().top + scrollY - 30;
+  if (target > scrollY) window.scrollTo(0, target);
+  const offset = before.top - article.getBoundingClientRect().top;
+  const duration = Math.min(1180, 750 + Math.abs(offset) * .56);
+  const unfold = motion(article, [
+    {transform: 'translateY(' + offset + 'px)', clipPath: 'inset(-40px -40px ' + extra + 'px)'},
+    {transform: 'translateY(0)', clipPath: 'inset(-40px -40px -48px)'}
+  ], duration, 'cubic-bezier(.38,0,.28,1)');
+  motion(more, [{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}], 560, ease, 135);
+  await unfold;
+});
+
+action('again', () => changeScene('welcome', () => {
+  hideSecret();
+  byId('open').classList.remove('opening');
+  byId('guard').classList.remove('closer');
+  byId('question').textContent = copy.question;
+  byId('yes').textContent = copy.yes;
+  byId('no').hidden = false;
+  byId('cake').classList.remove('out');
+  byId('wish').classList.remove('dissolve');
+  byId('reveal').setAttribute('aria-expanded', 'false');
+  byId('reveal').hidden = false;
+  byId('more').hidden = true;
+  byId('confetti').replaceChildren();
+  setPhoto(0);
+}));
