@@ -54,7 +54,9 @@ section {
   text-align: center;
   outline: none;
 }
-section { animation: arrive .44s cubic-bezier(.2,.7,.21,1) backwards; }
+/* Портрет на вході вже з'являється під час розгортання запрошення. */
+section:where(:not(#guard)) { animation: arrive .44s cubic-bezier(.2,.7,.21,1) backwards; }
+section.departing { opacity: 0; }
 #party { animation-duration: .6s; }
 #letter { animation-duration: .64s; }
 @keyframes arrive {
@@ -177,7 +179,9 @@ button.cta:active, .secondary:enabled:active, #open:active .cta { transform: sca
 .mark { margin-top: clamp(20px, 3.6svh, 38px); gap: 13px; }
 .mark svg { width: 23px; height: 22px; fill: currentColor; }
 .mark::before, .mark::after { width: 48px; }
-/* Згин проходить уздовж справжнього верхнього краю конверта. */
+/* Верхній край паперу вигнутий. У центрі носик сягає 276-го рядка з 625.
+   Уся рухома частина починається нижче, на чистому рожевому папері. */
+.envelope-back { --hinge: 44.8%; }
 .envelope-front, .liner, .lid, .lid-face, .lid-inside, .paper-slot {
   position: absolute;
   inset: 0;
@@ -186,53 +190,47 @@ button.cta:active, .secondary:enabled:active, #open:active .cta { transform: sca
 }
 .lid, .liner, .paper-slot { visibility: hidden; }
 .opening :is(.lid,.liner,.paper-slot) { visibility: visible; }
-.pocket { visibility: hidden; }
-.opening .pocket { visibility: visible; }
-.lid-face {
-  clip-path: polygon(2% 42.4%, 99.6% 42.4%, 98% 45.5%, 95% 48.7%, 55% 79.4%, 51% 80.6%, 46% 79.5%, 6.5% 48.2%, 3.5% 45.4%);
-}
 .liner {
-  clip-path: polygon(2% 42.6%, 99.2% 42.6%, 99% 46%, 53% 81%, 48% 81%, 2% 46%);
+  clip-path: polygon(3.1% var(--hinge), 98.6% var(--hinge), 98% 46%, 53% 81%, 48% 81%, 3% 46%);
   background: linear-gradient(180deg, #3000169c, transparent 34%, #310313ba 91%),
     url("./assets/lining.webp") center 84% / 100% 50% repeat-y;
 }
-.lid { transform-style: preserve-3d; }
-.lid { transform-origin: 50% 43.2%; }
+.lid { transform-style: preserve-3d; transform-origin: 50% var(--hinge); }
 .lid-face, .lid-inside, .page > * {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
-.lid-face { background: url("./assets/envelope.webp") center / 100% 100%; }
-.lid-face::after {
-  content: "";
-  position: absolute;
-  inset: 42.25% 0 55%;
-  background: linear-gradient(#ffe2d6, #efb9b6 35%, #efb9b600);
-  animation: foldEdge .12s .17s both;
+.lid-face {
+  background: url("./assets/envelope.webp") center / 100% 100%;
+  clip-path: polygon(3% 44.45%, 98.7% 44.45%, 98% 45.5%, 95% 48.7%, 55% 79.4%, 51% 80.6%, 46% 79.5%, 6.5% 48.2%, 3.5% 45.4%);
 }
-@keyframes foldEdge { from { opacity: 0; } to { opacity: 1; } }
 .lid-face::before {
   content: "";
   position: absolute;
   inset: 65% 36% 18% 36%;
-  background: url("./assets/envelope.webp") 50% 62% / 357.143% 588.235%;
+  background: url("./assets/envelope.webp") 50% 57% / 357.143% 588.235%;
   -webkit-mask-image: radial-gradient(ellipse closest-side, black 84%, transparent);
   mask-image: radial-gradient(ellipse closest-side, black 84%, transparent);
 }
 .lid-inside {
   transform: rotateY(180deg);
-  clip-path: polygon(.3% 42%,98% 42%,97% 45%,54% 79.5%,51% 80.5%,46% 79.6%,2% 46%);
-  background: linear-gradient(#490816 43.6%, #f0b6b2 44%);
+  clip-path: polygon(1% 43.7%,97% 43.7%,96% 46%,54% 79.5%,51% 80.5%,46% 79.6%,2% 46%);
+  background: linear-gradient(#490816 45.35%, #f0b6b2 46%);
 }
 .lid-inside::before {
   content: "";
   position: absolute;
-  inset: 41% 0 19%;
+  inset: 42.5% 0 19%;
   background: linear-gradient(0deg,#31000d70,transparent 26%), url("./assets/lining.webp") center / cover;
   transform: scaleY(-1);
   clip-path: polygon(0 100%, 50% 6%, 99% 100%);
 }
-.pocket {
+.opening .envelope-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("./assets/envelope.webp") center / 100% 100% no-repeat;
   clip-path: polygon(0 43%, 2% 42.4%, 4% 45.1%, 8% 48.6%, 40.5% 73.7%,
     41.8% 71%, 44.6% 68.7%, 48% 67.2%, 52.5% 66%, 56% 67.1%, 59.3% 70%, 61% 73.5%,
     94% 48%, 98% 44.6%, 99.5% 42.6%, 100% 43%, 100% 100%, 0 100%);
@@ -306,8 +304,7 @@ button.cta:active, .secondary:enabled:active, #open:active .cta { transform: sca
 
 /* Зворотний бік верхньої сторінки — верхня половина портрета. */
 .book { display: none; }
-#guard.unfolding { animation: none; }
-#guard.unfolding .portrait { transition: none; box-shadow: none; transform-origin: center; }
+#guard.unfolding .portrait { transition: none; transform-origin: center; }
 .unfolding .portrait > img { clip-path: inset(50% 0 0); }
 .unfolding #nose { visibility: hidden; }
 .unfolding .book {
@@ -484,6 +481,7 @@ figure { display: flex; flex-direction: column; padding: 14px; transform: rotate
 figure[aria-hidden="true"]:not(.under):not(.leaving) { visibility: hidden; }
 figure.under { z-index: 0; }
 figure.dragging, figure.leaving { z-index: 2; }
+figure.leaving { opacity: 0; }
 #stack { cursor: grab; -webkit-touch-callout: none; }
 #stack:active { cursor: grabbing; }
 figcaption { margin-block: auto; padding: 15px 5px 6px; line-height: 1.38; text-align: center; text-wrap: pretty; }
@@ -572,6 +570,7 @@ article {
 }
 article p + p { margin-top: 1em; }
 .signature {
+  white-space: pre-line;
   font: 400 clamp(29px, 7.7vw, 37px)/1.33 Signature, "Segoe Script", cursive;
   color: var(--wine);
   margin-top: .7em;

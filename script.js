@@ -7,38 +7,40 @@ const copy = {
   open: 'Відкрити конверт',
   invitation: 'Запрошення для мами',
   guest: '1 гостя',
-  question: 'Добрий вечір. Сьогодні в нас закрита вечірка. У списку лише одна гостя — найкрасивіша жінка у світі. Це ви?',
+  question: 'Добрий вечір! Ви на вечірку? Секундочку, я звірюся зі списком… Тут лише одна гостя. Найкрасивіша жінка у світі. Це ви?',
   yes: 'Це я 💅',
   no: 'Ви помилились',
-  reply: 'Мам, ну не починай. Я тебе по кроках ще в під’їзді впізнаю',
+  reply: 'Ма-а-ам, ну кого ти дуриш? Я ж тебе ще в під’їзді по кроках упізнаю!',
   admit: 'Добре, це я 😂',
   nose: 'Торкнутися носика Роніка',
   secret: 'Мам, я на роботі!',
   birthday: 'З 29-річчям, мам!',
-  team: 'За пультом діджей Ронік. За сайтом — Ілюша. Вікуша сказала, що я геній, і дала мені смаколик. Так у нас і зібралася команда',
+  team: 'Мам, я сьогодні діджей! Ілюша зробив сайт, а Вікуша назвала мене генієм і дала смаколик. Люблю нашу команду!',
   gift: 'А де мій подарунок?',
   album: 'Я приміряв твої бажання',
   photos: [
-    ['spa', 'Бажаю тобі частіше лежати отак і нічого не робити. Я спробував. Огірки потім можна з’їсти'],
-    ['money', 'Щоб на питання “Може, це задорого?” ти завжди відповідала “Загорніть обидва”. Особливо в зоомагазині'],
-    ['travel', 'Щоб ти частіше прокидалась із видом на море. Валізу я вже зайняв, тож доведеться взяти мене з собою'],
-    ['flowers', 'Щоб квіти тобі дарували й у звичайний вівторок. Просто тому, що хтось ішов повз, побачив їх і подумав про тебе']
+    ['spa', 'Мам, отак би тобі частіше. Лежиш собі, нікуди не поспішаєш… А потім ще й огірки можна з’їсти.'],
+    ['money', 'Бажаю тобі частіше казати «Загорніть обидва!» замість «А може, задорого?». Особливо в зоомагазині.'],
+    ['travel', 'Хочу, щоб ти частіше прокидалася біля моря. А за мене не хвилюйся, я вже у валізі.'],
+    ['flowers', 'І щоб тобі дарували квіти просто так. У вівторок, наприклад. Бо хтось побачив ці півонії й одразу згадав про тебе.']
   ],
   back: 'Назад',
   next: 'Далі',
   last: 'А тепер загадай своє ♡',
   wish: 'У тебе сьогодні два бажання',
-  wishLine: 'Одне ти могла загадати під бій годинника. А друге — зараз. Я відвернуся. Ну… майже',
+  wishLine: 'Одне — на Новий рік, а друге — на день народження. Загадуй, мам. Я не підглядаю. Ну… майже.',
   blow: 'Задути свічки',
-  ronik: 'Мам, знаєш, що я загадую щодня, коли чую ключ у дверях? Щоб це була ти.',
-  ronikEnd: 'І майже завжди збувається.',
+  ronik: 'Мам, а знаєш, що я загадую щоразу, коли чую, як у дверях повертається ключ?',
+  ronikEnd: '«Хоч би це була ти».',
+  ronikWish: 'І майже завжди збувається.',
   from: 'Твій Ронік 🐾',
-  reveal: 'Тут ще дещо від Вікуші та Ілюші',
+  reveal: 'А це від Вікуші та Ілюші',
   hello: 'Кошка, з днем народження!',
-  first: 'У перший день року всі зазвичай бажають одне одному щастя на наступні 365 днів. А ми хочемо, щоб уже сьогодні ти відчула, скільки людей тебе люблять. І один дуже серйозний хлопець із великими вухами.',
-  second: 'Нехай у твої 29 буде багато спонтанних “а давай?”, зустрічей, після яких болять щоки від сміху, і тихих вечорів, коли думаєш, як же тобі добре.',
-  sign: 'Міцно обіймаємо, Вікуша та Ілюша ♥',
-  ps: 'P.S. За роботу над сайтом мені досі винні два смаколики. Р.',
+  first: 'Ми тут теж загадали одне бажання на Новий рік. Хочемо частіше бачитися з тобою. Забігти на чай на пів годинки, а потім глянути на годинник і здивуватися, що вже ніч.',
+  second: 'Нехай у твої 29 з одного «А давай?» починаються цілі пригоди. Нехай частіше болять щоки від сміху. І нехай буде багато тихих вечорів, коли Ронік уже вмостився поруч, а ти думаєш, як же тобі добре.',
+  love: 'Ми тебе дуже любимо. І той серйозний хлопець із великими вухами теж. Хоча він тобі це й сам щодня показує.',
+  sign: 'Міцно обіймаємо!\nВікуша та Ілюша ♥',
+  ps: 'P.S. Якщо що, мені за цей сайт досі винні два смаколики. Р.',
   again: 'Відкрити ще раз',
   alt: {
     envelope: 'Ронік визирає з-за рожевого конверта з бордовою стрічкою й сургучевою лапкою',
@@ -68,7 +70,7 @@ document.querySelector('[data-alt]').alt = copy.alt.envelope;
 function setImage(img, name) {
   img.alt = copy.alt[name];
   img.width = img.height = 625;
-  img.decoding = 'async';
+  img.decoding = 'sync';
   img.fetchPriority = 'low';
   img.src = asset(name);
 }
@@ -89,6 +91,10 @@ const backdrops = ['lining', 'silk', 'velvet'].map(name => {
   img.src = asset(name);
   return img;
 });
+// До першого повороту аркуша обидві сторони вже готові до показу.
+const ready = img => img.decode().catch(() => {});
+const firstFold = Promise.all([ready(document.querySelector('[data-photo="guard"]')), ready(backdrops[0])]);
+prints.forEach(card => ready(card.querySelector('img')));
 
 // Чекаємо завершення реальної анімації, навіть якщо телефон пропускає кадр.
 const ease = 'cubic-bezier(.22,.72,.22,1)';
@@ -114,13 +120,16 @@ function show(name) {
 // Зміна висоти документа і повернення нагору відбуваються між кадрами.
 async function changeScene(name, beforeShow) {
   const old = byId(scene);
+  await Promise.all([...byId(name).querySelectorAll('img')].map(ready));
   if (scene === 'party') document.body.classList.remove('night');
+  old.classList.add('departing');
   await motion(old, [
     {opacity: 1, transform: 'none'},
     {opacity: 0, transform: 'translateY(-9px) scale(.987)'}
   ], 245, 'cubic-bezier(.42,0,.8,.55)');
   beforeShow?.();
   show(name);
+  old.classList.remove('departing');
 }
 
 // Поки триває перехід, повторний дотик або натискання клавіші нічого не запускає.
@@ -177,21 +186,22 @@ action('open', async () => {
         {opacity:0,transform:'translateY(74%)'}
       ], 1000, 400, 'cubic-bezier(.4,.08,.56,1)');
     }
-    await play(card, [
+    const lift = play(card, [
       {transform:'translate3d(0,0,0)',opacity:0,easing:'cubic-bezier(.32,.02,.27,1)'},
       {opacity:1,offset:.07},
       {transform:'translate3d(0,-65%,0)',offset:.26,easing:'cubic-bezier(.32,0,.22,1)'},
       {transform:'translate3d(' + dx*.6 + 'px,-153%,0) rotate(-3deg)',offset:.68,easing:'cubic-bezier(.34,0,.24,1)'},
       {transform:settle}
     ], 1050, 500, 'linear');
+    await Promise.all([lift, firstFold]);
 
     // Одна й та сама обкладинка переходить з кишеньки на рухому половину фото.
     const start = card.getBoundingClientRect();
     // Після перенесення прив’язку до згину задає .page, тому прибираємо
     // зсув картки відносно конверта до першого кадру розгортання.
-    effects.splice(0).forEach(animation => animation.cancel());
     guard.classList.add('unfolding');
     show('guard');
+    effects.splice(0).forEach(animation => animation.cancel());
     const end = portrait.getBoundingClientRect();
     page.append(card);
     const x = start.left + start.width / 2 - end.left - end.width / 2;
@@ -199,6 +209,8 @@ action('open', async () => {
     const position = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + start.width / end.width + ')';
     play(portrait, [{transform:position}, {transform:'translate3d(0,0,0) scale(1)'}],
       780, 290, 'cubic-bezier(.36,0,.21,1)');
+    play(portrait, [{boxShadow:'none'}, {boxShadow:getComputedStyle(portrait).boxShadow}],
+      330, 825, 'ease-in-out');
     // Дві окремі площини зі спільною віссю. Так WebKit не показує
     // дзеркальний текст замість фотографії на зворотному боці.
     const rotation = 'cubic-bezier(.45,.01,.19,1)';
@@ -213,16 +225,21 @@ action('open', async () => {
       })), 800, 270, rotation);
     }
     play(portrait.querySelector('img'), [{opacity:0}, {opacity:1}], 100, 300);
+    // Нерухомий портрет під згином стає цілим до прибирання обкладинки.
+    play(portrait.querySelector('img'), [
+      {clipPath:'inset(50% 0 0)'}, {clipPath:'inset(0% 0 0)'}
+    ], 100, 1040);
+    play(guard.querySelector('.book'), [{opacity:1}, {opacity:0}], 100, 1140);
     for (const node of guard.querySelectorAll('#dialogue, .actions')) {
       play(node, [{opacity:0,transform:'translateY(9px)'}, {opacity:1,transform:'translateY(0)'}],
         370, node.id ? 800 : 875);
     }
     await Promise.all(effects.map(a => a.finished.catch(() => {})));
   } finally {
-    effects.forEach(a => a.cancel());
     guard.classList.remove('unfolding');
     slot.append(card);
     open.classList.remove('opening');
+    effects.forEach(a => a.cancel());
     if (scene === 'welcome') show('guard');
   }
 });
@@ -282,7 +299,10 @@ action('yes', async () => {
   hideSecret();
   const curtains = byId('curtains');
   curtains.hidden = false;
-  if (!reduced.matches) await Promise.all(curtains.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  if (!reduced.matches) await Promise.all([
+    ...curtains.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})),
+    ready(document.querySelector('[data-photo="dj"]'))
+  ]);
   show('party');
   curtains.classList.add('parted');
   confetti();
@@ -335,6 +355,7 @@ async function turn(direction) {
   const duration = old.style.transform ? 265 : 335;
   const from = old.style.transform || rest;
   const below = incoming.style.transform || under;
+  incoming.style.removeProperty('transform');
   old.className = 'leaving';
   incoming.className = '';
   setPhoto(target);
@@ -431,7 +452,9 @@ async function release(event) {
   if (!moved) return;
   busy = true;
   const card = prints[photo];
-  try { await motion(card, [{transform:card.style.transform}, {transform:rest}], 265); }
+  const from = card.style.transform;
+  card.style.removeProperty('transform');
+  try { await motion(card, [{transform:from}, {transform:rest}], 265); }
   finally { clearDrag(); busy = false; }
 }
 for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stack.addEventListener(name, release);
