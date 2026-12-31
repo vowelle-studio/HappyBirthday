@@ -5,7 +5,8 @@ const copy = {
   date: '01.01.2027 • Особиста доставка',
   headline: 'Мам, тобі лист!',
   open: 'Відкрити конверт',
-  invitation: 'Запрошення для мами • 1 гостя',
+  invitation: 'Запрошення для мами',
+  guest: '1 гостя',
   question: 'Добрий вечір. Сьогодні в нас закрита вечірка. У списку лише одна гостя — найкрасивіша жінка у світі. Це ви?',
   yes: 'Це я 💅',
   no: 'Ви помилились',
@@ -82,7 +83,7 @@ const prints = copy.photos.map(([name, caption]) => {
   return card;
 });
 document.fonts.load('32px Signature').catch(() => {});
-const backdrops = ['silk', 'velvet'].map(name => {
+const backdrops = ['lining', 'silk', 'velvet'].map(name => {
   const img = new Image();
   img.fetchPriority = 'low';
   img.src = asset(name);
@@ -132,24 +133,98 @@ function action(id, handler) {
   });
 }
 
+// Конверт і запрошення рухаються окремо. Після виходу картки міняємо
+// систему координат, зберігаючи на екрані її фактичне положення.
 action('open', async () => {
-  const veil = byId('paperVeil');
-  const note = document.querySelector('.invitation');
-  const box = note.getBoundingClientRect();
-  // Розгортаємо чистий аркуш з місця, де зупинилось запрошення.
-  const from = 'translate(' + box.left + 'px,' + (box.top - box.height * .97)
-    + 'px) scale(' + (box.width / innerWidth) + ',' + (box.height / innerHeight) + ')';
-  byId('open').classList.add('opening');
-  veil.hidden = false;
-  await motion(veil, [
-    {transform: from, opacity: 0},
-    {transform: from, opacity: 0, offset: .63, easing: 'ease-in-out'},
-    {transform: from, opacity: 1, offset: .71, easing: 'cubic-bezier(.38,0,.28,1)'},
-    {transform: 'none', opacity: 1}
-  ], 900, 'linear');
-  show('guard');
-  await motion(veil, [{opacity: 1}, {opacity: 0}], 250);
-  veil.hidden = true;
+  const open = byId('open');
+  const guard = byId('guard');
+  if (reduced.matches) return show('guard');
+  const slot = open.querySelector('.paper-slot');
+  const card = slot.querySelector('.invitation');
+  const portrait = guard.querySelector('.portrait');
+  const page = guard.querySelector('.page');
+  const effects = [];
+  function play(node, frames, duration, delay = 0, easing = ease) {
+    const a = node.animate(frames, {duration, delay, easing, fill:'both'});
+    effects.push(a);
+    return a.finished.catch(() => {});
+  }
+
+  try {
+    const rect = slot.getBoundingClientRect();
+    const size = rect.width;
+    const dx = innerWidth / 2 - rect.left - size / 2;
+    const dy = innerHeight / 2 - rect.top - size * .985;
+    const settle = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+    open.classList.add('opening');
+
+    // Спочатку вивільняється край клапана, після цього картка проходить за бантом.
+    play(open.querySelector('.lid'), [
+      {transform:'perspective(950px) rotateX(0deg)'},
+      {transform:'perspective(950px) rotateX(12deg)',offset:.17},
+      {transform:'perspective(950px) rotateX(181deg)',offset:.87},
+      {transform:'perspective(950px) rotateX(176deg)'}
+    ], 665, 145, 'cubic-bezier(.38,.05,.29,1)');
+    play(open.querySelector('.liner'), [{opacity:0},{opacity:1}], 105, 210);
+    for (const node of byId('welcome').querySelectorAll('.date, h1, .cta, .mark')) {
+      play(node, [{opacity:1}, {opacity:0}], 350, 135, 'ease-in-out');
+    }
+    for (const node of open.querySelectorAll('.envelope-back, .envelope-front')) {
+      play(node, [
+        {opacity:1,transform:'translateY(0)'},
+        {opacity:1,transform:'translateY(2%)',offset:.36},
+        {opacity:.94,transform:'translateY(29%)',offset:.66},
+        {opacity:0,transform:'translateY(74%)'}
+      ], 1000, 400, 'cubic-bezier(.4,.08,.56,1)');
+    }
+    await play(card, [
+      {transform:'translate3d(0,0,0)',opacity:0,easing:'cubic-bezier(.32,.02,.27,1)'},
+      {opacity:1,offset:.07},
+      {transform:'translate3d(0,-65%,0)',offset:.26,easing:'cubic-bezier(.32,0,.22,1)'},
+      {transform:'translate3d(' + dx*.6 + 'px,-153%,0) rotate(-3deg)',offset:.68,easing:'cubic-bezier(.34,0,.24,1)'},
+      {transform:settle}
+    ], 1050, 500, 'linear');
+
+    // Одна й та сама обкладинка переходить з кишеньки на рухому половину фото.
+    const start = card.getBoundingClientRect();
+    // Після перенесення прив’язку до згину задає .page, тому прибираємо
+    // зсув картки відносно конверта до першого кадру розгортання.
+    effects.splice(0).forEach(animation => animation.cancel());
+    guard.classList.add('unfolding');
+    show('guard');
+    const end = portrait.getBoundingClientRect();
+    page.append(card);
+    const x = start.left + start.width / 2 - end.left - end.width / 2;
+    const y = start.top - end.top - end.height / 2;
+    const position = 'translate3d(' + x + 'px,' + y + 'px,0) scale(' + start.width / end.width + ')';
+    play(portrait, [{transform:position}, {transform:'translate3d(0,0,0) scale(1)'}],
+      780, 290, 'cubic-bezier(.36,0,.21,1)');
+    // Дві окремі площини зі спільною віссю. Так WebKit не показує
+    // дзеркальний текст замість фотографії на зворотному боці.
+    const rotation = 'cubic-bezier(.45,.01,.19,1)';
+    const inside = page.querySelector('.inside-photo');
+    for (const face of [card, inside]) {
+      const front = face === card;
+      const angle = front ? 0 : -180;
+      play(face, [0, .499, .501, 1].map(offset => ({
+        offset,
+        transform: 'rotateX(' + (angle + offset * 180) + 'deg)',
+        opacity: (offset < .5) === front ? 1 : 0
+      })), 800, 270, rotation);
+    }
+    play(portrait.querySelector('img'), [{opacity:0}, {opacity:1}], 100, 300);
+    for (const node of guard.querySelectorAll('#dialogue, .actions')) {
+      play(node, [{opacity:0,transform:'translateY(9px)'}, {opacity:1,transform:'translateY(0)'}],
+        370, node.id ? 800 : 875);
+    }
+    await Promise.all(effects.map(a => a.finished.catch(() => {})));
+  } finally {
+    effects.forEach(a => a.cancel());
+    guard.classList.remove('unfolding');
+    slot.append(card);
+    open.classList.remove('opening');
+    if (scene === 'welcome') show('guard');
+  }
 });
 
 action('no', async () => {
@@ -420,7 +495,6 @@ action('reveal', async () => {
 
 action('again', () => changeScene('welcome', () => {
   hideSecret();
-  byId('open').classList.remove('opening');
   byId('guard').classList.remove('closer');
   byId('question').textContent = copy.question;
   byId('yes').textContent = copy.yes;

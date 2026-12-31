@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFF7EE">
   <title>Ронік представляє «Приватна вечірка на одну маму»</title>
+  <meta name="description" content="Мам, тобі лист! Ронік запрошує тебе на приватну вечірку для однієї гості.">
+  <link rel="icon" href="./assets/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/ronik-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/ronik.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Ронік">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="Ронік">
+  <meta property="og:url" content="https://vowelle-studio.github.io/HappyBirthday/">
+  <meta property="og:title" content="Мам, тобі лист!">
+  <meta property="og:description" content="У списку лише одна гостя — найкрасивіша жінка у світі. Це ти, мам. Відкривай конверт!">
+  <meta property="og:image" content="https://vowelle-studio.github.io/HappyBirthday/assets/ronik-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ронік визирає з-за рожевого конверта з сургучевою лапкою. Під фото напис «Від Роніка».">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Мам, тобі лист!">
+  <meta name="twitter:description" content="Ронік запрошує тебе на приватну вечірку для однієї гості.">
+  <meta name="twitter:image" content="https://vowelle-studio.github.io/HappyBirthday/assets/ronik-share.jpg">
+  <meta name="twitter:image:alt" content="Ронік із рожевим конвертом і сургучевою печаткою у формі лапки.">
   <link rel="preload" href="./assets/envelope.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./script.js"></script>
@@ -28,10 +51,22 @@
       <h1 id="headline" data-text="headline"></h1>
       <button id="open" aria-labelledby="openLabel">
         <span class="portrait">
-          <img src="./assets/envelope.webp" width="625" height="625" fetchpriority="high" data-alt="envelope" alt="">
-          <span class="invitation" data-text="invitation" aria-hidden="true"></span>
-          <img class="flap" src="./assets/envelope.webp" width="625" height="625" alt="">
-          <span class="seal"></span>
+          <span class="envelope-back">
+            <img src="./assets/envelope.webp" width="625" height="625" fetchpriority="high" data-alt="envelope" alt="">
+            <span class="liner"></span>
+            <span class="lid"><span class="lid-face"></span><span class="lid-inside"></span></span>
+          </span>
+          <span class="paper-slot" aria-hidden="true">
+            <span class="invitation">
+              <span class="crest"><svg><use href="#paw"/></svg></span>
+              <span data-text="invitation"></span>
+              <span class="guest" data-text="guest"></span>
+            </span>
+          </span>
+          <span class="envelope-front" aria-hidden="true">
+            <img class="pocket" src="./assets/envelope.webp" width="625" height="625" alt="">
+            <span class="seal"></span>
+          </span>
         </span>
         <span class="cta">
           <svg class="mail" aria-hidden="true" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">
@@ -47,6 +82,9 @@
     <section id="guard" hidden tabindex="-1" aria-labelledby="question">
       <div class="portrait">
         <img data-photo="guard" alt="">
+        <span class="book" aria-hidden="true">
+          <span class="page"><span class="inside-photo"></span></span>
+        </span>
         <button id="nose" data-label="nose"></button>
         <span id="remark" role="status"></span>
       </div>
@@ -114,7 +152,6 @@
       </article>
     </section>
   </main>
-  <div id="paperVeil" hidden aria-hidden="true"></div>
   <div id="curtains" hidden aria-hidden="true"><i></i><i></i></div>
   <div id="confetti" aria-hidden="true"></div>
 </body>
